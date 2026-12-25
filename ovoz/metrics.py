@@ -106,6 +106,8 @@ def interval(pairs, *, draws=5000, seed=601):
     """Bootstrap (auto errors - supplied errors, reference length) by prompt."""
     if not pairs or draws <= 0 or any(n <= 0 for _, n in pairs):
         raise ValueError("Expected paired observations with positive denominators")
+    if all(diff == 0 for diff, _ in pairs):
+        return [0.0, 0.0]
     rng = random.Random(seed)
     effects = []
     for _ in range(draws):

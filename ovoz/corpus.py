@@ -21,6 +21,9 @@ DIGEST = {
     "uz_uz.tar.gz": "1c9e47b37064c4a84bb901e18c79cdc35b6f481673f500bf58ace0145dec057a",
     "en_us.tar.gz": "d9c2e37b41aacd41bc283554a0a82b5476b36887049774ecb2819dcaaa55a356",
 }
+MANIFEST_HASH = "558e19df42f91adf5e6a0e346431f1517db4e6d8d50881599ecaa16930a2a955"
+INDEX = ROOT / "data/audio-sha256.tsv"
+INDEX_HASH = "60213ada6ef69cd214263d6042010037665b506694ff7adb9c983670dda2db0d"
 PILOT = 128
 PAIRS = 345
 
@@ -104,6 +107,8 @@ def sample():
             groups[lang] = candidates(
                 lang, csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
             )
+    if len(groups["uz"].keys() & groups["en"].keys()) != PAIRS:
+        raise ValueError("Expected the complete set of shared prompt IDs")
     return select(groups)
 
 
@@ -137,6 +142,29 @@ def read(path=MANIFEST):
     return [json.loads(line) for line in path.read_bytes().splitlines()]
 
 
+def audio_index():
+    if file_hash(INDEX) != INDEX_HASH:
+        raise ValueError("Unexpected recording index")
+    with INDEX.open(encoding="utf-8", newline="") as f:
+        return {r["file"]: r["sha256"] for r in csv.DictReader(f, delimiter="\t")}
+
+
+def manifest():
+    if file_hash(MANIFEST) != MANIFEST_HASH:
+        raise ValueError("Unexpected reference manifest")
+    rows = read()
+    if {r["file"] for r in rows} != audio_index().keys():
+        raise ValueError("Manifest and recording index disagree")
+    return rows
+
+
+def verify_recordings(rows):
+    index = audio_index()
+    for row in rows:
+        if file_hash(CACHE / row["lang"] / row["file"]) != index[row["file"]]:
+            raise ValueError(f"Audio mismatch for {row['file']}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -153,6 +181,8 @@ def main():
         print(f"{lang}  {PAIRS} recordings  {minutes:.2f} min")
         if args.audio:
             unpack(lang, rows)
+    if args.audio:
+        verify_recordings(rows)
 
 
 if __name__ == "__main__":

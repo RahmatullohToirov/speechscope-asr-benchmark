@@ -1,0 +1,13 @@
+stage	lang	clips	metric	auto	supplied	reduction_pp	low_pp	high_pp	matched_tags	capped_any
+all	uz	345	wer	119.249	116.101	3.149	-3.108	9.425	20	122
+all	uz	345	cer	87.859	47.083	40.775	36.142	45.338	20	122
+all	en	345	wer	6.803	6.803	0.0	0.0	0.0	345	0
+all	en	345	cer	3.046	3.046	0.0	0.0	0.0	345	0
+pilot	uz	128	wer	115.192	121.949	-6.757	-19.595	4.402	9	46
+pilot	uz	128	cer	88.198	51.371	36.827	27.052	45.563	9	46
+pilot	en	128	wer	7.293	7.293	0.0	0.0	0.0	128	0
+pilot	en	128	cer	3.556	3.556	0.0	0.0	0.0	128	0
+additional	uz	217	wer	121.723	112.534	9.189	2.555	16.087	11	76
+additional	uz	217	cer	87.656	44.524	43.131	38.306	47.706	11	76
+additional	en	217	wer	6.508	6.508	0.0	0.0	0.0	217	0
+additional	en	217	cer	2.742	2.742	0.0	0.0	0.0	217	0

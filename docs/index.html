@@ -6,7 +6,7 @@
     <title>Ovoz • Uzbek and English speech recognition</title>
     <meta
       name="description"
-      content="Listen to 128 paired FLEURS prompts. Explore exactly what changes when Whisper Small is told the language."
+      content="Listen to 345 paired FLEURS prompts. Explore exactly what changes when Whisper Small is told the language."
     />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -63,11 +63,17 @@
                   aria-label="Search reference words or prompt ID"
                   type="search"
               /></label>
+              <select aria-label="Recording set" id="subset">
+                <option value="all">All 345 prompts</option>
+                <option value="additional">217 additional prompts</option>
+                <option value="pilot">128 original prompts</option>
+              </select>
               <select aria-label="Filter by outcome" id="filter">
                 <option value="all">All outcomes</option>
                 <option value="fewer">Fewer word edits</option>
                 <option value="same">Same word edits</option>
                 <option value="more">More word edits</option>
+                <option value="opposite">Word and character edits disagree</option>
                 <option value="cap">Hit the token limit</option>
                 <option value="miss">Language mismatch</option>
               </select>
@@ -118,7 +124,10 @@
               <p id="original"></p>
             </div>
             <div class="row mode">
-              <h2>Model output</h2>
+              <select aria-label="Transcript limit" id="limit">
+                <option value="128">128 tokens</option>
+                <option value="224">224 tokens</option>
+              </select>
               <div class="tabs small" role="group" aria-label="Display">
                 <button id="plain">Transcript</button><button id="diff">Word edits</button>
               </div>
@@ -128,7 +137,8 @@
             </p>
             <div id="compare"></div>
             <div class="row bottom">
-              <span id="effect" role="status"></span><a href="#results">See all results ↗</a>
+              <span id="effect" role="status"></span
+              ><a id="seeResults" href="#results">See all results ↗</a>
             </div>
           </article>
         </div>
@@ -136,19 +146,57 @@
       <section id="report" hidden>
         <div class="title">
           <div>
-            <div class="eyebrow">Paired experiment &nbsp; / &nbsp; 256 clips</div>
+            <div class="eyebrow">
+              Paired experiment &nbsp; / &nbsp; <span id="experimentSize">690 clips</span>
+            </div>
             <h1>Does the language hint help?</h1>
             <p>Same audio and model. Only the language token changes.</p>
           </div>
           <a href="#uz/1897" id="back">Return to audio ↗</a>
         </div>
         <div class="row experiment">
+          <select id="stage" aria-label="Results set">
+            <option value="all">All 345 prompts</option>
+            <option value="additional">217 additional prompts</option>
+            <option value="pilot">128 original prompts</option>
+          </select>
           <div class="tabs small" role="group" aria-label="Maximum output tokens">
             <button id="primary">128 tokens</button><button id="extended">224 tokens</button>
           </div>
           <span id="condition"></span>
         </div>
         <div id="summary" aria-live="polite"></div>
+        <details class="panel intervals">
+          <summary>How did the estimates change as the sample grew?</summary>
+          <p>
+            Each line resamples the same prompts for both language settings. The combined estimate
+            reuses both samples. Select a sample above to inspect exact intervals or open the
+            chart at full size.
+          </p>
+          <a id="intervalLink" href="intervals-128.svg" target="_blank" rel="noopener">
+            <img
+              id="intervals"
+              src="intervals-128.svg"
+              alt="Uzbek word and character error reductions for all three samples"
+              width="1040"
+              height="362"
+            />
+          </a>
+        </details>
+        <section id="explore" class="panel">
+          <div>
+            <div class="eyebrow">Uzbek · paired changes</div>
+            <h2>Did words and characters improve together?</h2>
+            <p>
+              Each cell counts recordings. Rows show word edits and columns show character edits
+              with the language supplied, compared with automatic detection.
+            </p>
+            <p id="opposites"></p>
+            <p>Choose a count to listen to those recordings.</p>
+            <button id="download" type="button">Download clip scores ↓</button>
+          </div>
+          <div><table id="matrix" aria-label="Word edits by character edits"></table></div>
+        </section>
         <div class="story">
           <div>
             <h2>Why can error exceed 100%?</h2>

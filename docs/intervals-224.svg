@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 362" width="1040" height="362" role="img" aria-labelledby="title desc">
+<title id="title">Uzbek error reduction at 224 tokens</title>
+<desc id="desc">Automatic minus supplied language in percentage points. Lines show 95% paired bootstrap intervals. Positive values favor the supplied language.</desc>
+<rect width="1040" height="362" rx="14" fill="#141719"/>
+<g font-family="Arial, sans-serif" fill="#f2f4ed">
+<text x="27" y="39" font-size="24" font-weight="bold">Uzbek error reduction</text>
+<text x="1013" y="38" text-anchor="end" font-size="16" fill="#ccd2d4">224 tokens · Auto minus Supplied · percentage points</text>
+<path d="M27 60H1013M27 157H1013M27 229H1013" stroke="#35383a"/>
+<g fill="#b0b6b7" font-size="16" text-anchor="middle">
+<path d="M221.0 96V295" stroke="#35383a"/>
+<text x="221.0" y="85">−20</text>
+<path d="M303.43 96V295" stroke="#35383a"/>
+<text x="303.43" y="85">−10</text>
+<path d="M385.86 96V295" stroke="#b0b6b7"/>
+<text x="385.86" y="85">0</text>
+<path d="M468.29 96V295" stroke="#35383a"/>
+<text x="468.29" y="85">+10</text>
+<path d="M550.71 96V295" stroke="#35383a"/>
+<text x="550.71" y="85">+20</text>
+<path d="M633.14 96V295" stroke="#35383a"/>
+<text x="633.14" y="85">+30</text>
+<path d="M715.57 96V295" stroke="#35383a"/>
+<text x="715.57" y="85">+40</text>
+<path d="M798.0 96V295" stroke="#35383a"/>
+<text x="798.0" y="85">+50</text>
+</g>
+<text x="904" text-anchor="end" y="85" font-size="16" fill="#91cfff">Word</text>
+<text x="1013" text-anchor="end" y="85" font-size="16" fill="#def665">Character</text>
+<text x="27" y="120" font-size="20" font-weight="bold">Original</text>
+<text x="27" y="142" font-size="16" fill="#b0b6b7">128 recordings</text>
+<g fill="#91cfff">
+<title>Original · Word error reduction −6.757 points, 95% interval −19.595 to +4.402</title>
+<path d="M224.34 122H422.14M224.34 115v14M422.14 115v14" stroke="#91cfff" stroke-width="3"/>
+<circle cx="330.16" cy="122" r="7" stroke="#141719" stroke-width="2"/>
+<text x="904" y="128" text-anchor="end" font-family="monospace" font-size="19">−6.757</text>
+</g>
+<g fill="#def665">
+<title>Original · Character error reduction +36.827 points, 95% interval +27.052 to +45.563</title>
+<path d="M608.84 122H761.43M608.84 115v14M761.43 115v14" stroke="#def665" stroke-width="3"/>
+<circle cx="689.42" cy="122" r="7" stroke="#141719" stroke-width="2"/>
+<text x="1013" y="128" text-anchor="end" font-family="monospace" font-size="19">+36.827</text>
+</g>
+<text x="27" y="192" font-size="20" font-weight="bold">Additional</text>
+<text x="27" y="214" font-size="16" fill="#b0b6b7">217 recordings</text>
+<g fill="#91cfff">
+<title>Additional · Word error reduction +9.189 points, 95% interval +2.555 to +16.087</title>
+<path d="M406.92 194H518.46M406.92 187v14M518.46 187v14" stroke="#91cfff" stroke-width="3"/>
+<circle cx="461.6" cy="194" r="7" stroke="#141719" stroke-width="2"/>
+<text x="904" y="200" text-anchor="end" font-family="monospace" font-size="19">+9.189</text>
+</g>
+<g fill="#def665">
+<title>Additional · Character error reduction +43.131 points, 95% interval +38.306 to +47.706</title>
+<path d="M701.61 194H779.09M701.61 187v14M779.09 187v14" stroke="#def665" stroke-width="3"/>
+<circle cx="741.38" cy="194" r="7" stroke="#141719" stroke-width="2"/>
+<text x="1013" y="200" text-anchor="end" font-family="monospace" font-size="19">+43.131</text>
+</g>
+<text x="27" y="264" font-size="20" font-weight="bold">Combined</text>
+<text x="27" y="286" font-size="16" fill="#b0b6b7">345 recordings</text>
+<g fill="#91cfff">
+<title>Combined · Word error reduction +3.149 points, 95% interval −3.108 to +9.425</title>
+<path d="M360.24 266H463.55M360.24 259v14M463.55 259v14" stroke="#91cfff" stroke-width="3"/>
+<circle cx="411.81" cy="266" r="7" stroke="#141719" stroke-width="2"/>
+<text x="904" y="272" text-anchor="end" font-family="monospace" font-size="19">+3.149</text>
+</g>
+<g fill="#def665">
+<title>Combined · Character error reduction +40.775 points, 95% interval +36.142 to +45.338</title>
+<path d="M683.77 266H759.57M683.77 259v14M759.57 259v14" stroke="#def665" stroke-width="3"/>
+<circle cx="721.96" cy="266" r="7" stroke="#141719" stroke-width="2"/>
+<text x="1013" y="272" text-anchor="end" font-family="monospace" font-size="19">+40.775</text>
+</g>
+<path d="M27 305H1013" stroke="#35383a"/>
+<text x="27" y="339" font-size="17" fill="#ccd2d4">Lines show 95% paired bootstrap intervals.</text>
+<text x="1013" y="339" font-size="17" text-anchor="end" fill="#ccd2d4">Positive values favor supplying Uzbek.</text>
+</g></svg>

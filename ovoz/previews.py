@@ -7,13 +7,13 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .corpus import CACHE, ROOT, read, file_hash
+from .corpus import CACHE, ROOT, manifest, file_hash, audio_index
 
 
 def generate(dest: Path, expected):
     (dest / "audio").mkdir(exist_ok=True, parents=True)
     peaks = {}
-    for r in read():
+    for r in manifest():
         key = f"{r['lang']}-{r['prompt']}"
         path = CACHE / r["lang"] / r["file"]
         if expected.get(r["file"]) != file_hash(path):
@@ -54,7 +54,4 @@ def generate(dest: Path, expected):
 
 
 if __name__ == "__main__":
-    generate(
-        ROOT / "docs",
-        {r["file"]: r["sha256"] for r in read(ROOT / "results/predictions.jsonl")},
-    )
+    generate(ROOT / "docs", audio_index())

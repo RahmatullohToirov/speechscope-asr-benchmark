@@ -6,6 +6,9 @@ import unittest
 from ovoz.corpus import (
     ROOT,
     PAIRS,
+    PILOT,
+    MANIFEST_HASH,
+    audio_index,
     SPLITS,
     MANIFEST,
     read,
@@ -13,7 +16,7 @@ from ovoz.corpus import (
     candidates,
     select,
 )
-from ovoz.report import PREDICTIONS, EXTENDED, MODES, STREAM_HASHES, MANIFEST_HASH, join
+from ovoz.report import PREDICTIONS, EXTENDED, MODES, STREAM_HASHES, join
 
 
 def raw(i, name, duration=16000, ref="hello"):
@@ -53,12 +56,33 @@ class Corpus(unittest.TestCase):
         clips = read()
         self.assertEqual(file_hash(MANIFEST), MANIFEST_HASH)
         self.assertEqual(len(clips), PAIRS * 2)
-        self.assertEqual(len({r["file"] for r in clips}), 256)
+        self.assertEqual(len({r["file"] for r in clips}), 2 * PAIRS)
         for a, b in zip(clips[::2], clips[1::2], strict=True):
             self.assertEqual(a["prompt"], b["prompt"])
             self.assertEqual((a["lang"], b["lang"]), ("uz", "en"))
         self.assertTrue(all(0 < r["samples"] < 480000 for r in clips))
-        self.assertEqual(sum(r["samples"] for r in clips), 46021120)
+        self.assertEqual(sum(r["samples"] for r in clips), 120823040)
+
+    def test_recording_index(self):
+        index = audio_index()
+        self.assertEqual(len(set(index.values())), 2 * PAIRS)
+        self.assertEqual(set(index), {r["file"] for r in read()})
+
+    def test_exact_pilot_prefix(self):
+        from hashlib import sha256
+
+        pins = {
+            MANIFEST: "bb178a04c712b157bb2247a57b45cd313d992c3ee13840fb84db83604d0dcbb9",
+            PREDICTIONS: "8162ebcff260bdc8db694549635b5b13735684347bf32520f23fffd774e8770a",
+            EXTENDED: "29b43f4912533ca7c9723345975d000e662f8020156f7d799e61e1006716fec3",
+        }
+        for path, digest in pins.items():
+            data = b"".join(path.read_bytes().splitlines(keepends=True)[: 2 * PILOT])
+            self.assertEqual(sha256(data).hexdigest(), digest)
+        original, extra = read()[: 2 * PILOT], read()[2 * PILOT :]
+        self.assertTrue(
+            {r["prompt"] for r in original}.isdisjoint(r["prompt"] for r in extra)
+        )
 
     def test_previews(self):
         expected = {f"{r['lang']}-{r['prompt']}" for r in read()}
@@ -79,9 +103,13 @@ class Replay(unittest.TestCase):
         for path, digest in STREAM_HASHES.items():
             self.assertEqual(file_hash(path), digest)
             rows = join(read(), read(path))
-            self.assertEqual(len({r["sha256"] for r in rows}), 256)
+            self.assertEqual(len({r["sha256"] for r in rows}), 2 * PAIRS)
             self.assertEqual(
-                Counter(r["lang"] for r in rows if r["detected"] == r["lang"]),
+                Counter(
+                    r["lang"]
+                    for r in rows
+                    if r["stage"] == "pilot" and r["detected"] == r["lang"]
+                ),
                 {"uz": 9, "en": 128},
             )
 
@@ -109,9 +137,10 @@ class Replay(unittest.TestCase):
             ("auto_capped", 1),
             ("supplied", "definitely wrong"),
             ("sha256", "missing"),
+            ("sha256", "0" * 64),
         ]:
             rows = read(PREDICTIONS)
-            rows[-1][field] = value
+            rows[PILOT][field] = value
             with self.assertRaises(ValueError):
                 join(read(), rows)
 
@@ -124,18 +153,111 @@ class Replay(unittest.TestCase):
                     self.assertEqual(first[mode], extra[mode])
                     self.assertFalse(extra[mode + "_capped"])
 
+    def test_group_totals_and_metric_directions(self):
+        for path in STREAM_HASHES:
+            s = json.loads((path.parent / "stages.json").read_bytes())
+            s["all"] = json.loads((path.parent / "summary.json").read_bytes())
+            with (path.parent / "clips.tsv").open(encoding="utf-8") as f:
+                table = list(csv.DictReader(f, delimiter="\t"))
+            for lang in SPLITS:
+                for stage, size in (
+                    ("all", PAIRS),
+                    ("pilot", PILOT),
+                    ("additional", PAIRS - PILOT),
+                ):
+                    summary = s[stage][lang]
+                    lookup = {
+                        (r["prompt"], r["mode"]): r
+                        for r in table
+                        if r["lang"] == lang and stage in ("all", r["stage"])
+                    }
+                    ids = {k[0] for k in lookup}
+                    self.assertEqual(len(ids), size)
+                    cells = Counter()
+                    for ident in ids:
+                        a, b = [lookup[ident, m] for m in MODES]
+
+                        def difference(field):
+                            left, right = int(a[field]), int(b[field])
+                            return (
+                                "fewer"
+                                if right < left
+                                else "same"
+                                if right == left
+                                else "more"
+                            )
+
+                        cells[difference("errors"), difference("char_errors")] += 1
+                    for w, cols in summary["word_by_character"].items():
+                        self.assertEqual(sum(cols.values()), summary[w])
+                        for c, v in cols.items():
+                            self.assertEqual(cells[w, c], v)
+                    for m in MODES:
+                        cases = [lookup[i, m] for i in ids]
+                        for field in ("words", "chars", "errors", "char_errors"):
+                            self.assertEqual(
+                                sum(int(x[field]) for x in cases),
+                                summary["strict"][m][field],
+                            )
+                self.assertEqual(
+                    s["pilot"][lang]["correct_language"], 9 if lang == "uz" else 128
+                )
+            self.assertEqual(
+                s["pilot"]["uz"]["interval_pp"],
+                [-7.021, 3.837] if path == PREDICTIONS else [-19.595, 4.402],
+            )
+
+    def test_interval_charts_match_published_effects(self):
+        from xml.etree import ElementTree
+
+        for limit, path in [(128, PREDICTIONS), (224, EXTENDED)]:
+            root = ElementTree.parse(ROOT / f"docs/intervals-{limit}.svg")
+            with (path.parent / "comparisons.tsv").open(encoding="utf-8") as f:
+                effects = {
+                    (r["stage"], r["metric"]): float(r["reduction_pp"])
+                    for r in csv.DictReader(f, delimiter="\t")
+                    if r["lang"] == "uz"
+                }
+            points = [
+                float(t.text.replace("−", "-"))
+                for t in root.findall(".//{*}text[@font-family='monospace']")
+            ]
+            self.assertEqual(
+                points,
+                [
+                    effects[stage, metric]
+                    for stage in ("pilot", "additional", "all")
+                    for metric in ("wer", "cer")
+                ],
+            )
+            self.assertEqual(len(root.findall(".//{*}circle")), 6)
+
+    def test_readme_example_word_and_character_edits(self):
+        from ovoz.metrics import measure
+
+        row = next(
+            r
+            for r in join(read(), read(PREDICTIONS))
+            if r["prompt"] == 1870 and r["lang"] == "uz"
+        )
+        self.assertEqual(row["stage"], "additional")
+        self.assertEqual(row["detected"], "ar")
+        for mode, expected in (("auto", (10, 69)), ("supplied", (11, 21))):
+            counts, _ = measure(row["reference"], row[mode], "uz")
+            self.assertEqual((counts.errors, counts.char_errors), expected)
+
     def test_raw_edits_and_totals(self):
         for path in STREAM_HASHES:
             with (path.parent / "clips.tsv").open(encoding="utf-8") as f:
                 table = list(csv.DictReader(f, delimiter="\t"))
             summary = json.loads((path.parent / "summary.json").read_bytes())
-            self.assertEqual(len(table), 512)
+            self.assertEqual(len(table), 4 * PAIRS)
             for lang in SPLITS:
                 for mode in MODES:
                     cases = [
                         r for r in table if r["lang"] == lang and r["mode"] == mode
                     ]
-                    self.assertEqual(len(cases), 128)
+                    self.assertEqual(len(cases), PAIRS)
                     counts = summary[lang]["strict"][mode]
                     for field in (
                         "errors",

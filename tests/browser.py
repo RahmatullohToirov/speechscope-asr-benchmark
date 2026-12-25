@@ -1,6 +1,8 @@
 """Exercise the local and deployed listening desk, including playback."""
 
 import argparse
+import csv
+from tempfile import TemporaryDirectory
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -34,36 +36,49 @@ def check(browser, url, width, capture):
         fits()
 
     clip("uz", 1897)
-    assert at("#list button").count() == 128
+    assert at("#list button").count() == 345
     assert at("#bars rect").count() == 160
     if width == 1380:
         if capture:
             tab.screenshot(path=str(capture), full_page=True)
-        for name, source in [
-            ("corpus.summary", "results"),
-            ("longer", "results/extended"),
+        for variable, source, collection in [
+            ("corpus", "results", "corpus.rows"),
+            ("longer", "results/extended", "longRows"),
         ]:
-            assert tab.evaluate(name) == json.loads(
-                (ROOT / source / "summary.json").read_bytes()
+            groups = json.loads((ROOT / source / "stages.json").read_bytes())
+            groups["all"] = json.loads((ROOT / source / "summary.json").read_bytes())
+            assert tab.evaluate(variable + ".groups") == groups
+            observed = tab.evaluate(
+                """useLong=>(useLong?longRows:corpus.rows).map(r=>{
+                const parts=['auto','supplied'].map(m=>textOutput(r,m).querySelector('p').textContent);
+                return [r.prompt,r.lang,...parts,reduction(r),charReduction(r),peaks[key(r)].length];
+            })""",
+                collection == "longRows",
             )
-        observed = tab.evaluate("""() => corpus.rows.map(r=>{
-          const parts=names=>names.map(m=>textOutput(r,m).querySelector('p').textContent);
-          return [r.prompt,r.lang,...parts(['auto','supplied']),reduction(r),peaks[key(r)].length];
-        })""")
-        transcripts = [
-            json.loads(line)
-            for line in (ROOT / "results/predictions.jsonl").read_bytes().splitlines()
-        ]
-        expected = {(x["prompt"], x["lang"]): x for x in transcripts}
-        assert len(observed) == len(expected) == 256
-        for prompt, lang, a, b, d, n in observed:
-            row = expected[prompt, lang]
-            assert [a, b, n] == [
-                row["auto"] or "Empty transcript",
-                row["supplied"] or "Empty transcript",
-                160,
-            ]
-        assert sum(r[4] for r in observed if r[1] == "uz") == -35
+            expected = {
+                (r["prompt"], r["lang"]): r
+                for r in (
+                    json.loads(line)
+                    for line in (ROOT / source / "predictions.jsonl")
+                    .read_bytes()
+                    .splitlines()
+                )
+            }
+            assert len(observed) == len(expected) == 690
+            for prompt, lang, a, b, d, c, n in observed:
+                row = expected[prompt, lang]
+                assert [a, b, n] == [
+                    row["auto"] or "Empty transcript",
+                    row["supplied"] or "Empty transcript",
+                    160,
+                ]
+            for lang in ("uz", "en"):
+                totals = groups["all"][lang]["strict"]
+                for i, metric in [(4, "errors"), (5, "char_errors")]:
+                    assert (
+                        sum(r[i] for r in observed if r[1] == lang)
+                        == totals["auto"][metric] - totals["supplied"][metric]
+                    )
     at("#play").click()
     tab.wait_for_function("!audio.paused && audio.currentTime>0.1")
     at("#play").click()
@@ -84,28 +99,93 @@ def check(browser, url, width, capture):
     clip("uz", 1750)
     at("#plain").click()
     at("#filter").select_option("cap")
-    assert 48 <= at("#list button").count() <= 70
+    assert at("#list button").count() == tab.evaluate("corpus.groups.all.uz.capped_any")
     at("#next").click()
     at(".pill").first.wait_for()
     fits()
     at("#query").fill("no-such-prompt")
     assert at("#next").is_disabled()
     at("#list button").click()
-    assert at("#list button").count() == 128
+    assert at("#list button").count() == 345
+    at("#limit").select_option("224")
+    tab.wait_for_function(
+        "extended && location.hash.endsWith('/224') && selected===longRows.find(r=>link(r)===location.hash)"
+    )
+    assert at("#limit").input_value() == "224"
+    at("#limit").select_option("128")
+    tab.wait_for_function("!location.hash.endsWith('/224') && !extended")
     previous = tab.url
     at("#findings").click()
     at("#report").wait_for()
     fits()
+    at("#stage").select_option("pilot")
     assert "109.50%" in at("#summary").inner_text()
     assert "46.39%" in at("#summary").inner_text()
     at("#extended").click()
     assert "121.95%" in at("#summary").inner_text()
+    at("#stage").select_option("additional")
+    assert sum(map(int, at("#matrix button").all_inner_texts())) == 217
+    assert "217" in at("#summary").inner_text()
+    assert at("#experimentSize").text_content() == "434 clips"
+    at(".intervals summary").click()
+    tab.wait_for_function(
+        "document.querySelector('#intervals').naturalWidth === 1040 && document.querySelector('#intervals').currentSrc.endsWith('intervals-224.svg')"
+    )
+    assert "217 recordings" in at("#intervals").get_attribute("alt")
+    fits()
+    at(".intervals summary").click()
+    fits()
+    if width == 1380:
+        with tab.expect_download() as info:
+            at("#download").click()
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "data.csv"
+            info.value.save_as(dest)
+            with dest.open(encoding="utf-8") as f:
+                data = list(csv.DictReader(f))
+            assert len(data) == 217 * 4
+            assert {r["stage"] for r in data} == {"additional"}
+            assert {r["limit"] for r in data} == {"224"}
+            with (ROOT / "results/extended/clips.tsv").open(encoding="utf-8") as f:
+                expected = {
+                    (row["prompt"], row["lang"], row["mode"]): row
+                    for row in csv.DictReader(f, delimiter="\t")
+                    if row["stage"] == "additional"
+                }
+            assert len(expected) == len(data)
+            for r in data:
+                e = expected.pop((r["prompt"], r["language"], r["mode"]))
+                for field in (
+                    "words",
+                    "substitutions",
+                    "deletions",
+                    "insertions",
+                    "detected",
+                    "capped",
+                ):
+                    assert r[field] == e[field]
+                assert r["character_errors"] == e["char_errors"]
+                assert r["characters"] == e["chars"]
     at("#back").click()
     at("#player").wait_for()
     assert tab.url == previous
     tab.reload(timeout=45000)
     tab.wait_for_function("audio.readyState>=1")
     assert tab.evaluate("link(selected)===location.hash")
+    fits()
+    at("#findings").click()
+    at("#stage").select_option("additional")
+    at("#extended").click()
+    target = at("#matrix .cross:enabled").first
+    total = int(target.inner_text())
+    target.click()
+    at("#player").wait_for()
+    assert at("#list button").count() == total
+    assert at("#limit").input_value() == "224"
+    assert at("#subset").input_value() == "additional"
+    assert tab.evaluate(
+        "selected.stage==='additional' && reduction(selected)*charReduction(selected)<0"
+    )
     fits()
     assert not errors, errors
     tab.close()

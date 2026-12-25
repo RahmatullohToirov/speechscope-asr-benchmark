@@ -2,45 +2,48 @@
 
 **Does Whisper transcribe Uzbek more accurately when you tell it the language?**
 
-Ovoz runs a paired speech recognition experiment on 128 prompts read in Uzbek and English. For each of the 256 recordings, it compares automatic language detection with the dataset language supplied to the same model.
+On 345 Uzbek recordings, supplying the language reduced character error by **40.16 percentage points**. The word error reduction was **2.31 points**, with a 95% paired bootstrap interval from **−0.51 to +5.28**. On 101 recordings, the transcript came closer to the reference character by character while getting more words wrong.
 
-[**Listen to a recording**](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#uz/1897) · [Compare both experiments](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#results) · [Study protocol](PROTOCOL.md) · [Reproduce the run](REPRODUCE.md) · [Downloads](https://github.com/RahmatullohToirov/ovoz-asr-benchmark/releases/latest)
+[**Listen to one of those 101 recordings**](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#uz/1870) · [Explore results](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#results/all/128) · [Study protocol](PROTOCOL.md) · [Reproduce](REPRODUCE.md) · [Offline player](https://github.com/RahmatullohToirov/ovoz-asr-benchmark/releases/latest/download/ovoz-player.zip)
 
 [![The Ovoz listening desk showing an Uzbek reference and two Whisper Small transcripts for prompt 1897.](docs/preview.png)](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#uz/1897)
 
-## Closer spelling did not produce a clear word-level gain
+## What changed with more data?
 
-Whisper Small chose the Uzbek language token on **9 of 128** Uzbek clips. Supplying the correct token lowered character error by **38.16 percentage points**. Whole words remained difficult. Supplying Uzbek saved 347 deletions but added 226 substitutions and 156 insertions, for 35 more word edits in total.
+Ovoz covers **all 345 eligible prompts shared by the Uzbek and US English FLEURS test sets**. There is one reading per prompt and language, for 690 recordings and about 126 minutes of speech. For each recording, Whisper Small either chooses the language token itself (**Auto**) or receives the dataset language (**Supplied**). Both paths use the same encoded audio and greedy decoder.
 
-| Language | Language token | Word error | Character error | Outputs at limit |
+I kept the original 128 pairs and their predictions unchanged, then [specified the follow-up](https://github.com/RahmatullohToirov/ovoz-asr-benchmark/commit/b7b49d21d2f4bfaf78271d79a889fb92a98b56ec) before decoding the other 217 pairs. The original and additional sets share no prompt IDs. Some readers may occur in both.
+
+[![Supplying Uzbek increases word error slightly on the original sample and reduces it on the additional sample. Character error falls substantially in both.](docs/intervals-128.svg)](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#results/additional/128)
+
+| Uzbek sample | Word error reduction | 95% paired interval | Character error reduction |
+|---|---:|---:|---:|
+| [Original 128](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#results/pilot/128) | −1.43 | −7.02 to +3.84 | +38.16 |
+| [Additional 217](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#results/additional/128) | +4.59 | +1.42 to +7.88 | +41.36 |
+| [Combined 345](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#results/all/128) | +2.31 | −0.51 to +5.28 | +40.16 |
+
+All differences are Auto minus Supplied in percentage points at 128 generated tokens. Positive values favor supplying the language. The additional sample shows a word-level gain. The combined interval includes zero. The combined estimate reuses both samples, and the 5,000 bootstrap draws measure variation across prompts. They cannot estimate uncertainty across unseen speakers.
+
+## Why do the metrics disagree?
+
+Listen to [prompt 1870](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#uz/1870) and select **Word edits**. Automatic detection chose Arabic. With Uzbek supplied, character edits fell from 69 to 21 but word edits rose from 10 to 11. The reference word `piramidalar` appears as `pyramida lara`. The character score ignores spaces, while the word score charges for splitting and misspelling a word. A change of script also affects character counts.
+
+For the opposite word-level outcome, [prompt 1897](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#uz/1897) drops from 13 to 9 word edits. Switch to [English](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#en/1897) to hear the corresponding sentence. These examples were chosen after scoring. The [interactive table](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#results/all/128) opens every recording behind each count.
+
+| Language | Language token | Word error rate | Character error rate | Outputs at limit |
 |---|---|---:|---:|---:|
-| Uzbek | Detected | 109.50% | 84.54% | 48 |
-| Uzbek | Supplied | 110.93% | 46.39% | 22 |
-| English | Detected | 7.29% | 3.56% | 0 |
-| English | Supplied | 7.29% | 3.56% | 0 |
+| Uzbek | Detected | 111.20% | 84.52% | 133 |
+| Uzbek | Supplied | 108.89% | 44.36% | 43 |
+| English | Detected | 6.80% | 3.05% | 0 |
+| English | Supplied | 6.80% | 3.05% | 0 |
 
-The primary estimate was **−1.43 points** of Uzbek word error reduction. Its paired 95% bootstrap interval spans **−7.02 to +3.84**. The supplied token produced fewer word edits on 54 recordings, the same number on 27 and more on 47. On English, the automatic token matched the supplied one on all 128 recordings, so the two conditions share the same output.
+Whisper Small identified Uzbek on **20 of 345** clips and English on **345 of 345**. Matching tokens share one prediction. Supplying Uzbek saved 1,056 word deletions but added 733 substitutions and 174 insertions, leaving 149 fewer edits across 6,447 reference words. Insertions can push word error above 100%. By recording, word edits fell on 156 clips, stayed the same on 76 and rose on 113.
 
-Word error can exceed 100% because insertions add errors without adding reference words. A single wrong character can also turn an entire word into a substitution. The character metric counts differences between scripts, so a change in script can account for some improvement.
+[Per-clip scores](results/clips.tsv) · [Transcripts](results/predictions.jsonl) · [All estimates and intervals](results/comparisons.tsv) · [Edit totals](results/summary.json) · [Manifest](data/clips.jsonl)
 
-[Per-clip counts](results/clips.tsv) · [Raw predictions](results/predictions.jsonl) · [Totals and intervals](results/summary.json) · [Sample manifest](data/clips.jsonl)
+## What happens when the decoder keeps going?
 
-## Listen to the same prompt in both languages
-
-Start with [prompt 1897 in Uzbek](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#uz/1897). Automatic detection chose Arabic. Supplying Uzbek reduced the word edits from 13 to 9. Choose **Word edits** to inspect the alignment. Switch to [English](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#en/1897) to hear the corresponding sentence.
-
-For a different outcome, [prompt 1772](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#uz/1772) has nine edits in both conditions despite visibly different transcripts. These examples illustrate the scoring rule. The estimates use the complete sample.
-
-## When the decoder keeps going
-
-On 61 Uzbek recordings, at least one output reached the main run’s 128-token limit. After inspecting that result, I repeated the experiment with 224 tokens on all 256 clips.
-
-| Uzbek output limit | Auto WER | Supplied WER | Auto CER | Supplied CER |
-|---|---:|---:|---:|---:|
-| 128 tokens | 109.50% | 110.93% | 84.54% | 46.39% |
-| 224 tokens | 115.19% | 121.95% | 88.20% | 51.37% |
-
-The longer run reduced the number of Uzbek clips hitting either limit to 46. It also allowed longer repetitions. Supplied-token insertions rose from 430 to 704. This [sensitivity check](results/extended/summary.json) uses the same audio, with a paired interval of −19.60 to +4.40 points for word error reduction. It provides no independent replication.
+At least one output reached the 128-token limit on 157 Uzbek recordings. Extending the limit to 224 reduced that count to 122, but it also allowed longer repetitions. Insertions with Uzbek supplied rose from 996 to 1,468. Word error reached 119.25% for Auto and 116.10% for Supplied. This [sensitivity check](results/extended/comparisons.tsv) uses the same recordings. The [longer transcripts](https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/#uz/1897/224) are available alongside the originals.
 
 ## Reproduce the scores
 
@@ -54,13 +57,20 @@ python -S -m ovoz.report
 python -S -m ovoz.report --extended
 ```
 
-Open `docs/index.html` locally for playback. See the [reproduction guide](REPRODUCE.md) for original audio, inference, independent checks and a new prediction file.
+Open `docs/index.html` for offline playback. To compare another recognizer, provide one JSON object per line with the original WAV basename in `file` and the transcript in `text`. This example uses the published Auto outputs as a candidate against Supplied.
+
+```sh
+python -S -m ovoz.compare --language uz --stage additional --baseline auto --export reproduced/example.jsonl
+python -S -m ovoz.compare --language uz --stage additional --baseline supplied --input reproduced/example.jsonl
+```
+
+The comparison command reports **baseline minus candidate**, so this example reverses the sign of the table above. See the [reproduction guide](REPRODUCE.md) for audio downloads, model inference, JiWER checks and how to evaluate your own transcripts.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[Two FLEURS test splits] --> B[128 shared prompt IDs]
+    A[Two FLEURS test splits] --> B[345 shared prompt IDs]
     B --> C[One recording per language]
     C --> D[Whisper Small encoder]
     D --> E[Detect language]
@@ -72,7 +82,7 @@ flowchart LR
     H --> J[Listening desk]
 ```
 
-The [decoder](ovoz/decoder.py) runs a PyTorch forward pass on the [MLX-format Whisper Small checkpoint](https://huggingface.co/mlx-community/whisper-small-mlx/tree/45f3915923c7a79a5a5b5a7d909d39aeb0e5630e). Both conditions use the same encoded audio and greedy decoding. The scoring tools keep apostrophe distinctions in Uzbek. Removing those marks in a secondary check gives 109.30% and 110.24% word error.
+The [decoder](ovoz/decoder.py) runs a PyTorch forward pass on the [MLX-format Whisper Small checkpoint](https://huggingface.co/mlx-community/whisper-small-mlx/tree/45f3915923c7a79a5a5b5a7d909d39aeb0e5630e). Both conditions use the same encoded audio and greedy decoding. The scoring tools keep apostrophe distinctions in Uzbek. Removing those marks in a secondary check gives 111.03% and 108.17% word error.
 
 ## Limits and next experiment
 

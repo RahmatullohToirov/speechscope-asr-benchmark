@@ -231,7 +231,7 @@ input::placeholder {
 }
 #list {
   position: absolute;
-  inset: 166px 0 0;
+  inset: 208px 0 0;
   overflow-y: auto;
   scrollbar-color: #555a57 transparent;
 }
@@ -664,4 +664,126 @@ footer a {
 #report .small [aria-pressed="true"] {
   color: var(--base);
   background: var(--lime);
+}
+
+#explore {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+#explore h2 {
+  margin: 10px 0 12px;
+  line-height: 1.22;
+}
+#explore p {
+  max-width: 54ch;
+}
+#explore #opposites {
+  color: var(--ink);
+}
+#download {
+  margin-top: 18px;
+  color: var(--lime);
+  font-size: 14px;
+}
+#matrix {
+  width: 100%;
+  border-spacing: 5px;
+  table-layout: fixed;
+}
+#matrix caption,
+#matrix th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 4px 0;
+}
+#matrix th:first-child {
+  text-align: left;
+}
+#matrix button {
+  width: 100%;
+  background: #2a3032;
+  font: 500 18px var(--mono);
+  height: 52px;
+  padding: 0;
+}
+#matrix button.cross {
+  background: #393f22;
+  color: var(--lime);
+}
+#matrix button:disabled {
+  opacity: 0.55;
+}
+#matrix button:not(:disabled):hover {
+  background: #434b4d;
+}
+.uncertainty {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.output .row > .mono {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#meta {
+  font-size: 11px;
+}
+#limit {
+  font-size: 13px;
+  min-width: 110px;
+}
+#list {
+  top: 211px;
+}
+aside {
+  min-height: 620px;
+}
+@media (max-width: 900px) {
+  #explore {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  #player > .row:first-child {
+    flex-wrap: wrap;
+  }
+  .experiment {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 730px) {
+  aside {
+    min-height: 525px;
+  }
+  .output .row {
+    gap: 5px;
+  }
+  #matrix th {
+    font-size: 12px;
+  }
+  #matrix {
+    border-spacing: 3px;
+  }
+  #matrix button {
+    height: 45px;
+    font-size: 15px;
+  }
+}
+
+.intervals {
+  margin-top: 18px;
+}
+.intervals summary {
+  color: var(--lime);
+  cursor: pointer;
+  font-weight: 600;
+}
+.intervals img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 18px auto 0;
 }

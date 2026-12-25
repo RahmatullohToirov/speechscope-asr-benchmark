@@ -1,149 +1,198 @@
 {
   "uz": {
-    "clips": 128,
-    "seconds": 1593.24,
+    "clips": 345,
+    "seconds": 4147.26,
     "detected": {
       "am": 1,
-      "ar": 5,
-      "az": 23,
-      "fa": 34,
-      "hy": 35,
-      "ka": 4,
-      "kk": 9,
+      "ar": 7,
+      "az": 60,
+      "fa": 91,
+      "hy": 100,
+      "ka": 13,
+      "kk": 24,
       "lt": 1,
-      "mn": 3,
-      "ps": 3,
-      "ro": 1,
-      "uz": 9
+      "mn": 13,
+      "ps": 8,
+      "ro": 3,
+      "ru": 1,
+      "sq": 2,
+      "tr": 1,
+      "uz": 20
     },
-    "correct_language": 9,
+    "correct_language": 20,
     "capped": {
-      "auto": 30,
-      "supplied": 18
+      "auto": 95,
+      "supplied": 36
     },
+    "capped_any": 122,
     "strict": {
       "auto": {
-        "words": 2442,
-        "substitutions": 2035,
-        "deletions": 364,
-        "insertions": 414,
-        "errors": 2813,
-        "wer": 115.192,
-        "chars": 16667,
-        "char_errors": 14700,
-        "cer": 88.198
+        "words": 6447,
+        "substitutions": 5261,
+        "deletions": 1083,
+        "insertions": 1344,
+        "errors": 7688,
+        "wer": 119.249,
+        "chars": 44591,
+        "char_errors": 39177,
+        "cer": 87.859
       },
       "supplied": {
-        "words": 2442,
-        "substitutions": 2141,
-        "deletions": 133,
-        "insertions": 704,
-        "errors": 2978,
-        "wer": 121.949,
-        "chars": 16667,
-        "char_errors": 8562,
-        "cer": 51.371
+        "words": 6447,
+        "substitutions": 5752,
+        "deletions": 265,
+        "insertions": 1468,
+        "errors": 7485,
+        "wer": 116.101,
+        "chars": 44591,
+        "char_errors": 20995,
+        "cer": 47.083
       }
     },
     "relaxed": {
       "auto": {
-        "words": 2442,
-        "substitutions": 2030,
-        "deletions": 364,
-        "insertions": 414,
-        "errors": 2808,
-        "wer": 114.988,
-        "chars": 16342,
-        "char_errors": 14407,
-        "cer": 88.159
+        "words": 6447,
+        "substitutions": 5250,
+        "deletions": 1083,
+        "insertions": 1344,
+        "errors": 7677,
+        "wer": 119.079,
+        "chars": 43736,
+        "char_errors": 38433,
+        "cer": 87.875
       },
       "supplied": {
-        "words": 2442,
-        "substitutions": 2123,
-        "deletions": 133,
-        "insertions": 704,
-        "errors": 2960,
-        "wer": 121.212,
-        "chars": 16342,
-        "char_errors": 8278,
-        "cer": 50.655
+        "words": 6447,
+        "substitutions": 5699,
+        "deletions": 268,
+        "insertions": 1471,
+        "errors": 7438,
+        "wer": 115.371,
+        "chars": 43736,
+        "char_errors": 20216,
+        "cer": 46.223
       }
     },
-    "fewer": 58,
-    "same": 23,
-    "more": 47,
-    "reduction_pp": -6.757,
+    "fewer": 171,
+    "same": 65,
+    "more": 109,
+    "reduction_pp": 3.149,
     "interval_pp": [
-      -19.595,
-      4.402
-    ]
+      -3.108,
+      9.425
+    ],
+    "char_reduction_pp": 40.775,
+    "char_interval_pp": [
+      36.142,
+      45.338
+    ],
+    "word_by_character": {
+      "fewer": {
+        "fewer": 162,
+        "same": 4,
+        "more": 5
+      },
+      "same": {
+        "fewer": 40,
+        "same": 22,
+        "more": 3
+      },
+      "more": {
+        "fewer": 89,
+        "same": 4,
+        "more": 16
+      }
+    }
   },
   "en": {
-    "clips": 128,
-    "seconds": 1283.08,
+    "clips": 345,
+    "seconds": 3404.18,
     "detected": {
-      "en": 128
+      "en": 345
     },
-    "correct_language": 128,
+    "correct_language": 345,
     "capped": {
       "auto": 0,
       "supplied": 0
     },
+    "capped_any": 0,
     "strict": {
       "auto": {
-        "words": 2907,
-        "substitutions": 136,
-        "deletions": 45,
-        "insertions": 31,
-        "errors": 212,
-        "wer": 7.293,
-        "chars": 14031,
-        "char_errors": 499,
-        "cer": 3.556
+        "words": 7747,
+        "substitutions": 374,
+        "deletions": 76,
+        "insertions": 77,
+        "errors": 527,
+        "wer": 6.803,
+        "chars": 37623,
+        "char_errors": 1146,
+        "cer": 3.046
       },
       "supplied": {
-        "words": 2907,
-        "substitutions": 136,
-        "deletions": 45,
-        "insertions": 31,
-        "errors": 212,
-        "wer": 7.293,
-        "chars": 14031,
-        "char_errors": 499,
-        "cer": 3.556
+        "words": 7747,
+        "substitutions": 374,
+        "deletions": 76,
+        "insertions": 77,
+        "errors": 527,
+        "wer": 6.803,
+        "chars": 37623,
+        "char_errors": 1146,
+        "cer": 3.046
       }
     },
     "relaxed": {
       "auto": {
-        "words": 2907,
-        "substitutions": 134,
-        "deletions": 45,
-        "insertions": 31,
-        "errors": 210,
-        "wer": 7.224,
-        "chars": 14011,
-        "char_errors": 493,
-        "cer": 3.519
+        "words": 7747,
+        "substitutions": 369,
+        "deletions": 76,
+        "insertions": 77,
+        "errors": 522,
+        "wer": 6.738,
+        "chars": 37568,
+        "char_errors": 1131,
+        "cer": 3.011
       },
       "supplied": {
-        "words": 2907,
-        "substitutions": 134,
-        "deletions": 45,
-        "insertions": 31,
-        "errors": 210,
-        "wer": 7.224,
-        "chars": 14011,
-        "char_errors": 493,
-        "cer": 3.519
+        "words": 7747,
+        "substitutions": 369,
+        "deletions": 76,
+        "insertions": 77,
+        "errors": 522,
+        "wer": 6.738,
+        "chars": 37568,
+        "char_errors": 1131,
+        "cer": 3.011
       }
     },
     "fewer": 0,
-    "same": 128,
+    "same": 345,
     "more": 0,
     "reduction_pp": 0.0,
     "interval_pp": [
       0.0,
       0.0
-    ]
+    ],
+    "char_reduction_pp": 0.0,
+    "char_interval_pp": [
+      0.0,
+      0.0
+    ],
+    "word_by_character": {
+      "fewer": {
+        "fewer": 0,
+        "same": 0,
+        "more": 0
+      },
+      "same": {
+        "fewer": 0,
+        "same": 345,
+        "more": 0
+      },
+      "more": {
+        "fewer": 0,
+        "same": 0,
+        "more": 0
+      }
+    }
   }
 }

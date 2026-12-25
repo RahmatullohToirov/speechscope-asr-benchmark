@@ -6,12 +6,24 @@
 
 | Source | Original clips | Distinct prompts | Selected recordings |
 |---|---:|---:|---:|
-| [Uzbek](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/uz_uz) | 862 | 345 | 128 |
-| [US English](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/en_us) | 647 | 350 | 128 |
+| [Uzbek](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/uz_uz) | 862 | 345 | 345 |
+| [US English](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/en_us) | 647 | 350 | 345 |
 
-One Uzbek recording exceeds the single-window duration limit. All 345 Uzbek prompt IDs still have an eligible recording and a corresponding English prompt. See the [selection rule](../PROTOCOL.md#sampling). The chosen recordings contain about 26.55 minutes of Uzbek and 21.38 minutes of English. These are read sentences. The sample cannot establish recognition quality for conversational speech, dialects or code switching.
+One Uzbek recording exceeds the single-window duration limit. All 345 Uzbek prompt IDs still have an eligible recording and a corresponding English prompt. See the [selection rule](../PROTOCOL.md#sampling). The chosen recordings contain about 69.12 minutes of Uzbek and 56.74 minutes of English. These are read sentences. The sample cannot establish recognition quality for conversational speech, dialects or code switching.
 
 Run `python -m ovoz.corpus` to verify selection from the original test reference files. Add `--audio` to fetch the two original archives and extract the selected recordings under `.work/`. Downloads are checked against the [pinned hashes](../ovoz/corpus.py).
+
+## Coverage
+
+The first 256 manifest rows are the unchanged v0.1.0 sample. The next 434 rows extend it to all shared prompt IDs, using the same hash ordering. Each successive pair has one Uzbek and one English recording. The additional prompts do not overlap the original prompts. Only one reading is selected in each language. Five English prompts have no matching Uzbek prompt. No recordings were selected or rejected by model performance.
+
+| Stage | Prompt pairs | Uzbek duration | English duration |
+|---|---:|---:|---:|
+| Original | 128 | 1,593.24 s | 1,283.08 s |
+| Additional | 217 | 2,554.02 s | 2,121.10 s |
+| Combined | 345 | 4,147.26 s | 3,404.18 s |
+
+The [recording index](audio-sha256.tsv) pairs original WAV basenames with SHA-256 hashes. All 690 hashes are distinct. File uniqueness does not imply speaker independence. Inference checks each local WAV against this index. Scoring rejects a prediction file that cites a different audio hash.
 
 ## Derived files
 

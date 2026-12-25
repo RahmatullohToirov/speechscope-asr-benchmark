@@ -1,0 +1,393 @@
+{
+  "pilot": {
+    "uz": {
+      "clips": 128,
+      "seconds": 1593.24,
+      "detected": {
+        "am": 1,
+        "ar": 5,
+        "az": 23,
+        "fa": 34,
+        "hy": 35,
+        "ka": 4,
+        "kk": 9,
+        "lt": 1,
+        "mn": 3,
+        "ps": 3,
+        "ro": 1,
+        "uz": 9
+      },
+      "correct_language": 9,
+      "capped": {
+        "auto": 48,
+        "supplied": 22
+      },
+      "capped_any": 61,
+      "strict": {
+        "auto": {
+          "words": 2442,
+          "substitutions": 1898,
+          "deletions": 502,
+          "insertions": 274,
+          "errors": 2674,
+          "wer": 109.5,
+          "chars": 16667,
+          "char_errors": 14091,
+          "cer": 84.544
+        },
+        "supplied": {
+          "words": 2442,
+          "substitutions": 2124,
+          "deletions": 155,
+          "insertions": 430,
+          "errors": 2709,
+          "wer": 110.934,
+          "chars": 16667,
+          "char_errors": 7731,
+          "cer": 46.385
+        }
+      },
+      "relaxed": {
+        "auto": {
+          "words": 2442,
+          "substitutions": 1893,
+          "deletions": 502,
+          "insertions": 274,
+          "errors": 2669,
+          "wer": 109.296,
+          "chars": 16342,
+          "char_errors": 13782,
+          "cer": 84.335
+        },
+        "supplied": {
+          "words": 2442,
+          "substitutions": 2107,
+          "deletions": 155,
+          "insertions": 430,
+          "errors": 2692,
+          "wer": 110.238,
+          "chars": 16342,
+          "char_errors": 7442,
+          "cer": 45.539
+        }
+      },
+      "fewer": 54,
+      "same": 27,
+      "more": 47,
+      "reduction_pp": -1.433,
+      "interval_pp": [
+        -7.021,
+        3.837
+      ],
+      "char_reduction_pp": 38.159,
+      "char_interval_pp": [
+        31.788,
+        44.155
+      ],
+      "word_by_character": {
+        "fewer": {
+          "fewer": 48,
+          "same": 2,
+          "more": 4
+        },
+        "same": {
+          "fewer": 18,
+          "same": 9,
+          "more": 0
+        },
+        "more": {
+          "fewer": 39,
+          "same": 3,
+          "more": 5
+        }
+      }
+    },
+    "en": {
+      "clips": 128,
+      "seconds": 1283.08,
+      "detected": {
+        "en": 128
+      },
+      "correct_language": 128,
+      "capped": {
+        "auto": 0,
+        "supplied": 0
+      },
+      "capped_any": 0,
+      "strict": {
+        "auto": {
+          "words": 2907,
+          "substitutions": 136,
+          "deletions": 45,
+          "insertions": 31,
+          "errors": 212,
+          "wer": 7.293,
+          "chars": 14031,
+          "char_errors": 499,
+          "cer": 3.556
+        },
+        "supplied": {
+          "words": 2907,
+          "substitutions": 136,
+          "deletions": 45,
+          "insertions": 31,
+          "errors": 212,
+          "wer": 7.293,
+          "chars": 14031,
+          "char_errors": 499,
+          "cer": 3.556
+        }
+      },
+      "relaxed": {
+        "auto": {
+          "words": 2907,
+          "substitutions": 134,
+          "deletions": 45,
+          "insertions": 31,
+          "errors": 210,
+          "wer": 7.224,
+          "chars": 14011,
+          "char_errors": 493,
+          "cer": 3.519
+        },
+        "supplied": {
+          "words": 2907,
+          "substitutions": 134,
+          "deletions": 45,
+          "insertions": 31,
+          "errors": 210,
+          "wer": 7.224,
+          "chars": 14011,
+          "char_errors": 493,
+          "cer": 3.519
+        }
+      },
+      "fewer": 0,
+      "same": 128,
+      "more": 0,
+      "reduction_pp": 0.0,
+      "interval_pp": [
+        0.0,
+        0.0
+      ],
+      "char_reduction_pp": 0.0,
+      "char_interval_pp": [
+        0.0,
+        0.0
+      ],
+      "word_by_character": {
+        "fewer": {
+          "fewer": 0,
+          "same": 0,
+          "more": 0
+        },
+        "same": {
+          "fewer": 0,
+          "same": 128,
+          "more": 0
+        },
+        "more": {
+          "fewer": 0,
+          "same": 0,
+          "more": 0
+        }
+      }
+    }
+  },
+  "additional": {
+    "uz": {
+      "clips": 217,
+      "seconds": 2554.02,
+      "detected": {
+        "ar": 2,
+        "az": 37,
+        "fa": 57,
+        "hy": 65,
+        "ka": 9,
+        "kk": 15,
+        "mn": 10,
+        "ps": 5,
+        "ro": 2,
+        "ru": 1,
+        "sq": 2,
+        "tr": 1,
+        "uz": 11
+      },
+      "correct_language": 11,
+      "capped": {
+        "auto": 85,
+        "supplied": 21
+      },
+      "capped_any": 96,
+      "strict": {
+        "auto": {
+          "words": 4005,
+          "substitutions": 3064,
+          "deletions": 883,
+          "insertions": 548,
+          "errors": 4495,
+          "wer": 112.235,
+          "chars": 27924,
+          "char_errors": 23599,
+          "cer": 84.512
+        },
+        "supplied": {
+          "words": 4005,
+          "substitutions": 3571,
+          "deletions": 174,
+          "insertions": 566,
+          "errors": 4311,
+          "wer": 107.64,
+          "chars": 27924,
+          "char_errors": 12051,
+          "cer": 43.156
+        }
+      },
+      "relaxed": {
+        "auto": {
+          "words": 4005,
+          "substitutions": 3058,
+          "deletions": 883,
+          "insertions": 548,
+          "errors": 4489,
+          "wer": 112.085,
+          "chars": 27394,
+          "char_errors": 23096,
+          "cer": 84.31
+        },
+        "supplied": {
+          "words": 4005,
+          "substitutions": 3536,
+          "deletions": 177,
+          "insertions": 569,
+          "errors": 4282,
+          "wer": 106.916,
+          "chars": 27394,
+          "char_errors": 11546,
+          "cer": 42.148
+        }
+      },
+      "fewer": 102,
+      "same": 49,
+      "more": 66,
+      "reduction_pp": 4.594,
+      "interval_pp": [
+        1.418,
+        7.878
+      ],
+      "char_reduction_pp": 41.355,
+      "char_interval_pp": [
+        37.168,
+        45.303
+      ],
+      "word_by_character": {
+        "fewer": {
+          "fewer": 99,
+          "same": 3,
+          "more": 0
+        },
+        "same": {
+          "fewer": 31,
+          "same": 16,
+          "more": 2
+        },
+        "more": {
+          "fewer": 62,
+          "same": 1,
+          "more": 3
+        }
+      }
+    },
+    "en": {
+      "clips": 217,
+      "seconds": 2121.1,
+      "detected": {
+        "en": 217
+      },
+      "correct_language": 217,
+      "capped": {
+        "auto": 0,
+        "supplied": 0
+      },
+      "capped_any": 0,
+      "strict": {
+        "auto": {
+          "words": 4840,
+          "substitutions": 238,
+          "deletions": 31,
+          "insertions": 46,
+          "errors": 315,
+          "wer": 6.508,
+          "chars": 23592,
+          "char_errors": 647,
+          "cer": 2.742
+        },
+        "supplied": {
+          "words": 4840,
+          "substitutions": 238,
+          "deletions": 31,
+          "insertions": 46,
+          "errors": 315,
+          "wer": 6.508,
+          "chars": 23592,
+          "char_errors": 647,
+          "cer": 2.742
+        }
+      },
+      "relaxed": {
+        "auto": {
+          "words": 4840,
+          "substitutions": 235,
+          "deletions": 31,
+          "insertions": 46,
+          "errors": 312,
+          "wer": 6.446,
+          "chars": 23557,
+          "char_errors": 638,
+          "cer": 2.708
+        },
+        "supplied": {
+          "words": 4840,
+          "substitutions": 235,
+          "deletions": 31,
+          "insertions": 46,
+          "errors": 312,
+          "wer": 6.446,
+          "chars": 23557,
+          "char_errors": 638,
+          "cer": 2.708
+        }
+      },
+      "fewer": 0,
+      "same": 217,
+      "more": 0,
+      "reduction_pp": 0.0,
+      "interval_pp": [
+        0.0,
+        0.0
+      ],
+      "char_reduction_pp": 0.0,
+      "char_interval_pp": [
+        0.0,
+        0.0
+      ],
+      "word_by_character": {
+        "fewer": {
+          "fewer": 0,
+          "same": 0,
+          "more": 0
+        },
+        "same": {
+          "fewer": 0,
+          "same": 217,
+          "more": 0
+        },
+        "more": {
+          "fewer": 0,
+          "same": 0,
+          "more": 0
+        }
+      }
+    }
+  }
+}

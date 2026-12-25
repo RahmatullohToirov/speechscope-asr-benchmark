@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from .corpus import CACHE, read
+from .corpus import CACHE, manifest, read
 from .metrics import measure, words
 from .report import MODES, PREDICTIONS, join
 
@@ -34,8 +34,17 @@ def verify_decoder(weights):
     import whisper
     from whisper.model import ModelDimensions, Whisper
     from whisper.tokenizer import get_tokenizer
-    from .decoder import LANGS, FIRST_LANG, START, TRANSCRIBE, NO_TIMES, audio, features
-    from .infer import load_model
+    from .decoder import (
+        LANGS,
+        FIRST_LANG,
+        START,
+        TRANSCRIBE,
+        NO_TIMES,
+        END,
+        audio,
+        features,
+    )
+    from .infer import load_model, compare
 
     torch.set_num_threads(4)
     with torch.inference_mode():
@@ -53,6 +62,13 @@ def verify_decoder(weights):
             )
         state["encoder.positional_embedding"] = original.encoder.positional_embedding
         original.load_state_dict(state, strict=True)
+        # Cut the token sequence before converting bytes to Unicode.
+        pieces = {v: k for k, v in model.text.items() if len(v) == 1}
+        ids = [pieces[b"a"]] * 127 + [pieces[b"\xc3"], pieces[b"\xa9"], END]
+        if model.transcript(ids, 128) != ("a" * 127 + "�", True) or model.transcript(
+            ids, 224
+        ) != ("a" * 127 + "é", False):
+            raise ValueError("Byte boundary handling failed")
         for i, code in enumerate(LANGS):
             tok = get_tokenizer(True, language=code, task="transcribe")
             if tok.sot_sequence_including_notimestamps != (
@@ -62,7 +78,7 @@ def verify_decoder(weights):
                 NO_TIMES,
             ):
                 raise ValueError(f"Token mismatch for {code}")
-        for row in read()[:2]:
+        for row in manifest()[:2]:
             x = audio(CACHE / row["lang"] / row["file"], row["samples"])
             standard = whisper.log_mel_spectrogram(whisper.pad_or_trim(x))
             torch.testing.assert_close(features(x, model.filters), standard)
@@ -97,6 +113,11 @@ def verify_decoder(weights):
                 if not torch.equal(best, logits[:, :50258].argmax(-1, keepdim=True)):
                     raise ValueError("Next token mismatch")
                 prefix = torch.cat([prefix, best], dim=1)
+            # Stopping the same greedy path earlier must match a shorter decode.
+            short = next(compare(model, memory, lang, (8,)))
+            combined = next(compare(model, memory, lang, (8, 12)))
+            if short[8] != combined[8]:
+                raise ValueError("Different prefixes across decoding limits")
             print(lang, "features, encoder states and nine cached decoding steps match")
 
 
@@ -106,6 +127,6 @@ if __name__ == "__main__":
     parser.add_argument("--weights", type=Path)
     parser.add_argument("--predictions", type=Path, default=PREDICTIONS)
     args = parser.parse_args()
-    verify_rates(join(read(), read(args.predictions)))
+    verify_rates(join(manifest(), read(args.predictions)))
     if args.decoder:
         verify_decoder(args.weights)

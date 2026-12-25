@@ -8,9 +8,8 @@ import sys
 
 import torch
 
-from .corpus import CACHE, SPLITS, PILOT, MANIFEST, file_hash, read, lines
+from .corpus import CACHE, SPLITS, PILOT, file_hash, manifest, verify_recordings, lines
 from .decoder import WhisperSmall, audio, WEIGHTS
-from .report import MANIFEST_HASH
 
 REVISION = "45f3915923c7a79a5a5b5a7d909d39aeb0e5630e"
 REPO = "mlx-community/whisper-small-mlx"
@@ -128,15 +127,14 @@ def main():
         p.error("Choose a batch size from 1 to 32")
     if any(path.exists() for path in paths.values()):
         p.error("Use a new output file")
-    if file_hash(MANIFEST) != MANIFEST_HASH:
-        p.error("Unexpected reference manifest")
-    rows = read()
+    rows = manifest()
     if args.stage == "pilot":
         rows = rows[: PILOT * 2]
     elif args.stage == "additional":
         rows = rows[PILOT * 2 :]
     if any(not (CACHE / r["lang"] / r["file"]).is_file() for r in rows):
         p.error("Run python -m ovoz.corpus --audio first")
+    verify_recordings(rows)
     torch.set_num_threads(4)
     model = load_model(args.device, args.weights)
     with ExitStack() as files:

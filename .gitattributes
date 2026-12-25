@@ -8,3 +8,7 @@ data/*.jsonl linguist-generated=true
 *.mp3 binary
 docs/peaks.js linguist-generated=true
 results/*.jsonl linguist-generated=true
+docs/extended.js linguist-generated=true
+results/extended/*.tsv linguist-generated=true
+results/extended/*.jsonl linguist-generated=true
+data/audio-sha256.tsv linguist-generated=true
