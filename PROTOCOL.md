@@ -27,3 +27,11 @@ The main run used 128 generated tokens. After seeing frequent truncation, a seco
 The verification code applies Unicode quote mapping before NFKC and case folding, preserves marks after Uzbek o and g even at word ends, and scores combining marks as code points. An apostrophe serving as a closing quote immediately after an Uzbek o or g may be retained. The relaxed rule drops retained apostrophes. The primary word alignment breaks edit ties in diagonal, deletion, insertion order. Other valid minimum paths may change the breakdown of edits while preserving the total. The paired interval uses seed 601 and linear interpolation at the 2.5th and 97.5th percentiles.
 
 The browser shows representative prompt 1897 on first load for its short, legible output and visible script change. It was selected for explanation after scoring. All 128 prompts remain searchable, including examples where the supplied tag produced more errors.
+
+## Expansion plan recorded before decoding the remaining prompts
+
+Keep the v0.1.0 sample and predictions intact as the first 128 prompt pairs. Continue the original SHA-256 ordering through **all 345 eligible prompt pairs**. The additional 217 prompts have no prompt ID in common with the first 128. They may share readers. No new selection by difficulty or language recognition is allowed.
+
+The main question for the additional sample is whether supplying Uzbek reduces corpus WER at 128 generated tokens. Report the paired word and character error reductions in percentage points, with the same 5,000 prompt draws and seed 601. Keep the 224-token limit as a sensitivity check. Greedy decoding has no look-ahead. Collect both limits in the same run by stopping each token sequence at its first end marker or the specified limit, before converting bytes to text. Keep the original 128 pairs' two previously recorded runs unchanged.
+
+Report the original, additional and combined estimates separately. The combined estimate includes all prompts observed in both stages. For this finite set, the bootstrap is a description of prompt variability under resampling. It cannot measure variation across unseen speakers. As a diagnostic, count per-clip disagreements between the direction of word and character edits. A tie in either metric stays separate from a reversal. Same-token cases remain in every aggregate.

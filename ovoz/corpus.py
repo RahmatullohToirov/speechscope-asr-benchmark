@@ -21,7 +21,8 @@ DIGEST = {
     "uz_uz.tar.gz": "1c9e47b37064c4a84bb901e18c79cdc35b6f481673f500bf58ace0145dec057a",
     "en_us.tar.gz": "d9c2e37b41aacd41bc283554a0a82b5476b36887049774ecb2819dcaaa55a356",
 }
-PAIRS = 128
+PILOT = 128
+PAIRS = 345
 
 
 def file_hash(path):

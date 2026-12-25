@@ -153,7 +153,7 @@ class WhisperSmall:
         ]
         return [LANGS[i] for i in values.argmax(-1).tolist()]
 
-    def decode(self, encoded, langs, limit=128):
+    def generate(self, encoded, langs, limit):
         # Permit ordinary text and EOT only. No timestamp, retries or beam search.
         tokens = torch.tensor(
             [
@@ -175,12 +175,12 @@ class WhisperSmall:
             if bool(finished.all()):
                 break
             tokens = nxt[:, None]
-        for ids in torch.stack(outputs, dim=1).tolist():
-            capped = END not in ids
-            ids = ids if capped else ids[: ids.index(END)]
-            yield (
-                b"".join(self.text[t] for t in ids)
-                .decode("utf-8", errors="replace")
-                .strip(),
-                capped,
-            )
+        return torch.stack(outputs, dim=1).tolist()
+
+    def transcript(self, ids, limit):
+        ids = ids[:limit]
+        capped = END not in ids
+        if not capped:
+            ids = ids[: ids.index(END)]
+        raw = b"".join(self.text[t] for t in ids)
+        return raw.decode("utf-8", errors="replace").strip(), capped
