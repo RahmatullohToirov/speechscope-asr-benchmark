@@ -1,15 +1,19 @@
 cff-version: 1.2.0
-message: "Please cite Ovoz alongside FLEURS and Whisper when using these results."
+message: "Please cite SpeechScope alongside FLEURS and Whisper when using these results."
 type: software
-title: "Ovoz: Paired language-token evaluation for Uzbek and English speech recognition"
+title: "SpeechScope — Multilingual ASR Benchmark"
 authors:
   - family-names: Toirov
     given-names: Rahmatulloh
-version: 0.2.0
+version: 0.3.0
 date-released: '2026-12-25'
 license: MIT
-repository-code: "https://github.com/RahmatullohToirov/ovoz-asr-benchmark"
-url: "https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/"
+repository-code: "https://github.com/RahmatullohToirov/speechscope-asr-benchmark"
+url: "https://rahmatullohtoirov.github.io/speechscope-asr-benchmark/"
+abstract: >-
+  SpeechScope compares automatic language detection with a supplied language
+  token in Whisper Small. It reports paired word and character error rates
+  at two decoding limits for 345 matched Uzbek and English FLEURS prompts.
 keywords:
   - speech recognition
   - language identification

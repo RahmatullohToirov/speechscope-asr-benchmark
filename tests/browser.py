@@ -23,6 +23,8 @@ def check(browser, url, width, capture):
     )
     tab.goto(url, timeout=45000)
     at = tab.locator
+    assert at(".brand").inner_text().strip() == "SpeechScope"
+    assert tab.title() == "SpeechScope — Multilingual ASR Benchmark"
 
     def fits():
         assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -139,6 +141,7 @@ def check(browser, url, width, capture):
         with tab.expect_download() as info:
             at("#download").click()
         with TemporaryDirectory() as tmp:
+            assert info.value.suggested_filename == "speechscope-additional-224.csv"
             dest = Path(tmp) / "data.csv"
             info.value.save_as(dest)
             with dest.open(encoding="utf-8") as f:

@@ -1,4 +1,4 @@
-# Reproducing Ovoz
+# Reproducing SpeechScope
 
 Run commands from the repository root. Use a fresh directory for new results. The reference machine ran Python 3.11.18 on Apple M5 with PyTorch 2.15.0, MPS and batches of eight. Recorded scoring is independent of the inference hardware.
 
@@ -6,8 +6,8 @@ Run commands from the repository root. Use a fresh directory for new results. Th
 
 ```sh
 python -S -m unittest discover -s tests
-python -S -m ovoz.report
-python -S -m ovoz.report --extended
+python -S -m speechscope.report
+python -S -m speechscope.report --extended
 ```
 
 Each report checks SHA-256 digests for the sample and the selected prediction stream, joins by prompt and language, checks filenames, and recomputes every score, interval, SVG interval chart and transcript data file byte for byte. The [main predictions](results/predictions.jsonl) and [longer predictions](results/extended/predictions.jsonl) are complete. The first 256 prediction lines in each file retain the original release hashes. The tests confirm that both runs used the same WAV hashes and that all uncapped main outputs were unchanged in the longer run.
@@ -15,10 +15,10 @@ Each report checks SHA-256 digests for the sample and the selected prediction st
 ## 2. Recover the speech
 
 ```sh
-python -m ovoz.corpus
-python -m ovoz.corpus --audio
-python -S -m ovoz.report --verify-audio
-python -S -m ovoz.report --extended --verify-audio
+python -m speechscope.corpus
+python -m speechscope.corpus --audio
+python -S -m speechscope.report --verify-audio
+python -S -m speechscope.report --extended --verify-audio
 ```
 
 The first command downloads only the two source TSVs. The second uses `curl` to fetch approximately 810 MB of test audio. Downloads remain under `.work/` and can resume. The program checks both archives and extracts only the selected numeric WAV names. Both report commands check each extracted recording against its saved SHA-256.
@@ -31,12 +31,12 @@ Create a Python 3.11 virtual environment and activate it. On Windows, the activa
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-inference.txt
-python -m ovoz.infer --device mps --batch 8 --output reproduced/main.jsonl --also-extended reproduced/long.jsonl
-python -m ovoz.report --predictions reproduced/main.jsonl --verify-audio --output reproduced/main
-python -m ovoz.report --extended --predictions reproduced/long.jsonl --verify-audio --output reproduced/long
+python -m speechscope.infer --device mps --batch 8 --output reproduced/main.jsonl --also-extended reproduced/long.jsonl
+python -m speechscope.report --predictions reproduced/main.jsonl --verify-audio --output reproduced/main
+python -m speechscope.report --extended --predictions reproduced/long.jsonl --verify-audio --output reproduced/long
 ```
 
-Other device choices are `cpu` and `cuda`. The first inference call downloads the [481 MB checkpoint](https://huggingface.co/mlx-community/whisper-small-mlx/tree/45f3915923c7a79a5a5b5a7d909d39aeb0e5630e) and the [MLX Whisper 0.4.3 wheel](https://pypi.org/project/mlx-whisper/0.4.3/). The wheel is opened as a zip for its byte vocabulary and mel filters. No MLX runtime is needed. Both downloads have [pinned hashes](ovoz/decoder.py). To reuse a local checkpoint, add `--weights /path/to/weights.npz` to inference and decoder verification.
+Other device choices are `cpu` and `cuda`. The first inference call downloads the [481 MB checkpoint](https://huggingface.co/mlx-community/whisper-small-mlx/tree/45f3915923c7a79a5a5b5a7d909d39aeb0e5630e) and the [MLX Whisper 0.4.3 wheel](https://pypi.org/project/mlx-whisper/0.4.3/). The wheel is opened as a zip for its byte vocabulary and mel filters. No MLX runtime is needed. Both downloads have [pinned hashes](speechscope/decoder.py). To reuse a local checkpoint, add `--weights /path/to/weights.npz` to inference and decoder verification.
 
 The first 128 pairs were originally decoded in two separate runs. For the additional 217 pairs, the generator saved both prefixes from a single greedy pass. The 128-token transcript cuts the token sequence before converting the token bytes into Unicode. This also handles a limit inside a multibyte character. To reconstruct the two stages separately, add `--stage pilot` or `--stage additional`. Use `--limit 224` without `--also-extended` for only the longer run. The 128-pair boundary aligns with batches of eight. To replay the exact published order, concatenate the pilot and additional JSONL files for each limit. Scoring joins on keys and accepts either order.
 
@@ -50,22 +50,22 @@ Compare `reproduced/main/results/summary.json` and `reproduced/long/results/exte
 
 ```sh
 python -m pip install -r requirements-verify.txt
-python -m ovoz.verify --decoder
-python -m ovoz.verify --predictions results/extended/predictions.jsonl
+python -m speechscope.verify --decoder
+python -m speechscope.verify --predictions results/extended/predictions.jsonl
 ```
 
-[JiWER](https://pypi.org/project/jiwer/4.0.0/) checks both error rates for each recording, condition and spelling rule. It uses the same normalized strings, so this validates edit counting separately from the normalization rules. The CPU decoder comparison loads the same weights into [OpenAI Whisper](https://github.com/openai/whisper) with transposed convolution kernels and renamed layers. It checks all language token prefixes, features, encoder states, detected language and nine successive greedy choices for each recording in the first prompt pair. The [numerical checks](ovoz/verify.py) allow small floating-point differences. This limited comparison does not establish model parity on every input.
+[JiWER](https://pypi.org/project/jiwer/4.0.0/) checks both error rates for each recording, condition and spelling rule. It uses the same normalized strings, so this validates edit counting separately from the normalization rules. The CPU decoder comparison loads the same weights into [OpenAI Whisper](https://github.com/openai/whisper) with transposed convolution kernels and renamed layers. It checks all language token prefixes, features, encoder states, detected language and nine successive greedy choices for each recording in the first prompt pair. The [numerical checks](speechscope/verify.py) allow small floating-point differences. This limited comparison does not establish model parity on every input.
 
 ## 5. Inspect the player
 
-Open `docs/index.html` directly. The results tab switches between original, additional and combined samples at either limit. Each cell in the Uzbek table opens its corresponding audio cases. The download includes both languages in the selected stage. To regenerate listening copies after extracting the sources, run `python -m ovoz.previews` with FFmpeg and its libmp3lame encoder on PATH. Encoding can vary by FFmpeg version. The checked-in copies used FFmpeg 9.0.2. The speech recognizer uses the original WAVs.
+Open `docs/index.html` directly. The results tab switches between original, additional and combined samples at either limit. Each cell in the Uzbek table opens its corresponding audio cases. The download includes both languages in the selected stage. To regenerate listening copies after extracting the sources, run `python -m speechscope.previews` with FFmpeg and its libmp3lame encoder on PATH. Encoding can vary by FFmpeg version. The checked-in copies used FFmpeg 9.0.2. The speech recognizer uses the original WAVs.
 
 ```sh
 python -m pip install playwright==1.50.0 ruff==0.14.10
 python -m playwright install chromium --only-shell
 python tests/browser.py
-ruff check ovoz tests
-ruff format --check ovoz tests
+ruff check speechscope tests
+ruff format --check speechscope tests
 ```
 
 [CI](.github/workflows/verify.yml) checks recorded scoring on Linux and Windows, compares the metrics with JiWER and exercises playback, filters, deep links and layouts in Chromium. Downloading the model and running GPU inference are separate local steps.
@@ -75,8 +75,8 @@ ruff format --check ovoz tests
 A recognizer without a language detector needs only a JSONL file with `file` and `text` strings on each line. Use original WAV basenames from the manifest. The following example exports the recorded automatic transcripts for the 217 additional Uzbek prompts and compares them with the supplied-language baseline.
 
 ```sh
-python -S -m ovoz.compare --language uz --stage additional --baseline auto --export reproduced/example.jsonl
-python -S -m ovoz.compare --language uz --stage additional --baseline supplied --input reproduced/example.jsonl
+python -S -m speechscope.compare --language uz --stage additional --baseline auto --export reproduced/example.jsonl
+python -S -m speechscope.compare --language uz --stage additional --baseline supplied --input reproduced/example.jsonl
 ```
 
 Replace the file with another recognizer’s output to evaluate it. Empty strings count as empty transcripts. Unknown, missing and duplicate filenames fail the comparison. Choose `--language uz` or `--language en` and `--stage pilot`, `--stage additional` or `--stage all`. Add `--limit 224` to select the longer baseline. Keep runs separate from tuning. Report how transcripts were generated and which test prompts were previously inspected.
@@ -88,7 +88,7 @@ This command reports baseline minus candidate. Positive values mean fewer errors
 Produce one JSON object per clip on its own line, using the fields in [the original stream](results/predictions.jsonl). Match the manifest’s integer `prompt`, `lang` and `file`. Include the source WAV `sha256`, the `detected` language code, the two string transcripts `auto` and `supplied`, and boolean `auto_capped` and `supplied_capped` flags. Identical language tokens must share a transcript and cap status.
 
 ```sh
-python -m ovoz.report --predictions my-run.jsonl --verify-audio --output reproduced/my-run
+python -m speechscope.report --predictions my-run.jsonl --verify-audio --output reproduced/my-run
 ```
 
 The report requires every clip exactly once. It always takes the reference from the pinned manifest. Use the generated tables for comparison and document the decoding settings. Keep the original results alongside any new experiment.

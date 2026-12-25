@@ -406,7 +406,7 @@ function download() {
   a.href = URL.createObjectURL(
     new Blob([text.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }),
   );
-  a.download = "ovoz-" + group + "-" + limit + ".csv";
+  a.download = "speechscope-" + group + "-" + limit + ".csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

@@ -92,10 +92,10 @@ nav,
   height: 76px;
 }
 .brand {
-  font-size: 33px;
+  font-size: 26px;
   color: var(--ink);
   font-weight: 800;
-  letter-spacing: -2px;
+  letter-spacing: -1.25px;
   gap: 9px;
   line-height: 1;
 }
@@ -570,7 +570,8 @@ footer a {
     gap: 15px;
   }
   .brand {
-    font-size: 26px;
+    font-size: 20px;
+    letter-spacing: -0.8px;
     gap: 6px;
   }
   .brand img {
@@ -636,6 +637,14 @@ footer a {
   }
   nav {
     gap: 10px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 23px;
+    height: 23px;
   }
   .nav {
     gap: 6px;

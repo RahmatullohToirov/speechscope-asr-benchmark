@@ -1,4 +1,4 @@
-"""Score one other recognizer against a recorded Ovoz baseline on the same WAVs."""
+"""Score one other recognizer against a recorded SpeechScope baseline on the same WAVs."""
 
 import argparse
 import json

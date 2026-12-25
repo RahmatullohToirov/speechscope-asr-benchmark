@@ -1,7 +1,7 @@
 from itertools import product
 import unittest
-from ovoz.metrics import align, distance, measure, words, interval
-from ovoz.report import totals
+from speechscope.metrics import align, distance, measure, words, interval
+from speechscope.report import totals
 
 
 class Orthography(unittest.TestCase):

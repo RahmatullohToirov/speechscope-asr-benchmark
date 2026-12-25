@@ -133,7 +133,7 @@ def main():
     elif args.stage == "additional":
         rows = rows[PILOT * 2 :]
     if any(not (CACHE / r["lang"] / r["file"]).is_file() for r in rows):
-        p.error("Run python -m ovoz.corpus --audio first")
+        p.error("Run python -m speechscope.corpus --audio first")
     verify_recordings(rows)
     torch.set_num_threads(4)
     model = load_model(args.device, args.weights)

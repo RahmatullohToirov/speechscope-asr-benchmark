@@ -1,4 +1,4 @@
-# Ovoz evaluation sample
+# SpeechScope evaluation sample
 
 [Google FLEURS](https://huggingface.co/datasets/google/fleurs) by Conneau, Ma, Khanuja, Zhang, Axelrod, Dalmia, Riesa, Rivera and Bapna (2022). See the [paper](https://arxiv.org/abs/2205.12446) and [source revision](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data). Source text and recordings carry [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) attribution. Code is licensed separately.
 
@@ -11,7 +11,7 @@
 
 One Uzbek recording exceeds the single-window duration limit. All 345 Uzbek prompt IDs still have an eligible recording and a corresponding English prompt. See the [selection rule](../PROTOCOL.md#sampling). The chosen recordings contain about 69.12 minutes of Uzbek and 56.74 minutes of English. These are read sentences. The sample cannot establish recognition quality for conversational speech, dialects or code switching.
 
-Run `python -m ovoz.corpus` to verify selection from the original test reference files. Add `--audio` to fetch the two original archives and extract the selected recordings under `.work/`. Downloads are checked against the [pinned hashes](../ovoz/corpus.py).
+Run `python -m speechscope.corpus` to verify selection from the original test reference files. Add `--audio` to fetch the two original archives and extract the selected recordings under `.work/`. Downloads are checked against the [pinned hashes](../speechscope/corpus.py).
 
 ## Coverage
 

@@ -1,4 +1,4 @@
-name: Verify Ovoz
+name: Verify SpeechScope
 "on":
   push:
     branches: [main]
@@ -31,20 +31,20 @@ jobs:
         run: python -S -Werror -m unittest discover -s tests -v
       - name: Recompute both runs without third-party packages
         run: |
-          python -S -m ovoz.report
-          python -S -m ovoz.report --extended
+          python -S -m speechscope.report
+          python -S -m speechscope.report --extended
       - name: Replay the additional Uzbek comparison from a two-field file
         run: |
-          python -S -m ovoz.compare --language uz --stage additional --baseline auto --export reproduced/example.jsonl
-          python -S -m ovoz.compare --language uz --stage additional --baseline supplied --input reproduced/example.jsonl
+          python -S -m speechscope.compare --language uz --stage additional --baseline auto --export reproduced/example.jsonl
+          python -S -m speechscope.compare --language uz --stage additional --baseline supplied --input reproduced/example.jsonl
       - name: Compare both experiments with JiWER and check style
         if: matrix.python == '3.11'
         run: |
           python -m pip install jiwer==4.0.0 ruff==0.14.10
-          python -m ovoz.verify
-          python -m ovoz.verify --predictions results/extended/predictions.jsonl
-          ruff check ovoz tests
-          ruff format --check ovoz tests
+          python -m speechscope.verify
+          python -m speechscope.verify --predictions results/extended/predictions.jsonl
+          ruff check speechscope tests
+          ruff format --check speechscope tests
 
   player:
     runs-on: ubuntu-24.04

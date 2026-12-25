@@ -3,7 +3,7 @@ from collections import Counter
 import json
 import unittest
 
-from ovoz.corpus import (
+from speechscope.corpus import (
     ROOT,
     PAIRS,
     PILOT,
@@ -16,7 +16,7 @@ from ovoz.corpus import (
     candidates,
     select,
 )
-from ovoz.report import PREDICTIONS, EXTENDED, MODES, STREAM_HASHES, join
+from speechscope.report import PREDICTIONS, EXTENDED, MODES, STREAM_HASHES, join
 
 
 def raw(i, name, duration=16000, ref="hello"):
@@ -233,7 +233,7 @@ class Replay(unittest.TestCase):
             self.assertEqual(len(root.findall(".//{*}circle")), 6)
 
     def test_readme_example_word_and_character_edits(self):
-        from ovoz.metrics import measure
+        from speechscope.metrics import measure
 
         row = next(
             r

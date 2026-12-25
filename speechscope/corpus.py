@@ -96,6 +96,7 @@ def select(groups, count=PAIRS):
     shared = set.intersection(*(set(groups[k]) for k in SPLITS))
     if not 0 < count <= len(shared):
         raise ValueError("Insufficient shared prompts")
+    # This frozen sampling key preserves the original 128 pairs across releases.
     order = sorted(shared, key=lambda i: key(f"ovoz-v1/{i}"))
     return [groups[lang][i] for i in order[:count] for lang in SPLITS]
 
