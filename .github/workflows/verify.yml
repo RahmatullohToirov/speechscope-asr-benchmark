@@ -1,0 +1,58 @@
+name: Verify Ovoz
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04]
+        python: ["3.11", "3.13"]
+        include:
+          - os: windows-2025
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Validate recordings, alignment and sampling
+        run: python -S -Werror -m unittest discover -s tests -v
+      - name: Recompute both runs without third-party packages
+        run: |
+          python -S -m ovoz.report
+          python -S -m ovoz.report --extended
+      - name: Compare both experiments with JiWER and check style
+        if: matrix.python == '3.11'
+        run: |
+          python -m pip install jiwer==4.0.0 ruff==0.14.10
+          python -m ovoz.verify
+          python -m ovoz.verify --predictions results/extended/predictions.jsonl
+          ruff check ovoz tests
+          ruff format --check ovoz tests
+
+  player:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+      - run: python -m pip install playwright==1.50.0
+      - run: python -m playwright install chromium --only-shell
+      - name: Exercise playback, filters, links and both summaries
+        run: python tests/browser.py

@@ -5,3 +5,6 @@
 docs/records.js linguist-generated=true
 results/*.tsv linguist-generated=true
 data/*.jsonl linguist-generated=true
+*.mp3 binary
+docs/peaks.js linguist-generated=true
+results/*.jsonl linguist-generated=true

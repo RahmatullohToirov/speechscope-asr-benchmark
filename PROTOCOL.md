@@ -19,3 +19,11 @@ Start from raw references. Apply Unicode NFKC and case folding, unify common apo
 Each rate divides total unit-cost Levenshtein edits by total reference units. Rates can exceed 100%. For a 95% paired percentile interval, draw 5,000 bootstrap samples of the prompt IDs with replacement, preserving both conditions. Recompute the ratio of sums each time. These intervals describe variability over sampled prompts, with possible dependence between recordings by the same reader.
 
 No parameter tuning or exclusions based on recognition quality. This is a test of providing the correct language when it is known. It does not measure a production language router or establish a cause of differences between languages.
+
+## Implementation record after decoding
+
+The main run used 128 generated tokens. After seeing frequent truncation, a second run used 224 with the original sample, weights, hardware and batch size. The limit was an implementation choice. The initial design did not fix a numeric limit. The second result is exploratory. All recordings remain in both analyses.
+
+The verification code applies Unicode quote mapping before NFKC and case folding, preserves marks after Uzbek o and g even at word ends, and scores combining marks as code points. An apostrophe serving as a closing quote immediately after an Uzbek o or g may be retained. The relaxed rule drops retained apostrophes. The primary word alignment breaks edit ties in diagonal, deletion, insertion order. Other valid minimum paths may change the breakdown of edits while preserving the total. The paired interval uses seed 601 and linear interpolation at the 2.5th and 97.5th percentiles.
+
+The browser shows representative prompt 1897 on first load for its short, legible output and visible script change. It was selected for explanation after scoring. All 128 prompts remain searchable, including examples where the supplied tag produced more errors.

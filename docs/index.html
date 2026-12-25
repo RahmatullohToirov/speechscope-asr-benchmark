@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ovoz • Uzbek and English speech recognition</title>
+    <meta
+      name="description"
+      content="Listen to 128 paired FLEURS prompts. Explore exactly what changes when Whisper Small is told the language."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="records.js"></script>
+    <script defer src="extended.js"></script>
+    <script defer src="peaks.js"></script>
+    <script defer src="desk.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="width nav">
+        <a class="brand" href="#uz/1897"
+          ><img src="mark.svg" alt="" width="36" height="36" />ovoz</a
+        >
+        <nav aria-label="Study">
+          <a id="listen" href="#uz/1897">Listen</a><a id="findings" href="#results">Results</a>
+        </nav>
+        <a class="repo" href="https://github.com/RahmatullohToirov/ovoz-asr-benchmark"
+          >GitHub ↗</a
+        >
+      </div>
+    </header>
+    <main class="width">
+      <noscript
+        >Enable JavaScript to explore the recordings. The study tables are also available on
+        GitHub.</noscript
+      >
+      <section id="studio">
+        <div class="title">
+          <div>
+            <div class="eyebrow">Whisper Small &nbsp; / &nbsp; FLEURS test</div>
+            <h1>One voice, two transcripts.</h1>
+            <p>Hear what changes when the model knows the language.</p>
+          </div>
+          <div class="tabs" role="group" aria-label="Recording language">
+            <button id="uz">Uzbek</button><button id="en">English</button>
+          </div>
+        </div>
+        <div class="layout">
+          <aside>
+            <div class="tools">
+              <div class="row">
+                <h2>Recordings</h2>
+                <span class="mono" id="count"></span>
+              </div>
+              <label class="search"
+                ><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="m15 15 6 6" />
+                </svg>
+                <input
+                  id="query"
+                  placeholder="Search words or prompt ID"
+                  aria-label="Search reference words or prompt ID"
+                  type="search"
+              /></label>
+              <select aria-label="Filter by outcome" id="filter">
+                <option value="all">All outcomes</option>
+                <option value="fewer">Fewer word edits</option>
+                <option value="same">Same word edits</option>
+                <option value="more">More word edits</option>
+                <option value="cap">Hit the token limit</option>
+                <option value="miss">Language mismatch</option>
+              </select>
+            </div>
+            <div id="list"></div>
+          </aside>
+          <article id="player">
+            <div class="row">
+              <div class="mono" id="meta"></div>
+              <div class="transport">
+                <button id="prev" aria-label="Previous recording">←</button
+                ><button id="next" aria-label="Next recording">→</button>
+                <button id="share">Copy link</button>
+              </div>
+            </div>
+            <div class="sound">
+              <button aria-label="Play recording" id="play"><span></span></button>
+              <div class="wave">
+                <svg
+                  id="bars"
+                  viewBox="0 0 800 112"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                ></svg
+                ><input
+                  type="range"
+                  step="0.01"
+                  min="0"
+                  value="0"
+                  id="seek"
+                  aria-label="Position in seconds"
+                />
+              </div>
+              <select id="speed" aria-label="Playback speed">
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+              </select>
+            </div>
+            <audio id="audio" preload="metadata"></audio>
+            <div class="row time mono">
+              <span id="elapsed">0:00</span><span id="notice" role="status"></span
+              ><span id="length"></span>
+            </div>
+            <div class="reference">
+              <h2>Reference</h2>
+              <p id="original"></p>
+            </div>
+            <div class="row mode">
+              <h2>Model output</h2>
+              <div class="tabs small" role="group" aria-label="Display">
+                <button id="plain">Transcript</button><button id="diff">Word edits</button>
+              </div>
+            </div>
+            <p class="key" id="legend" hidden>
+              Normalized words · <del>Reference</del> <ins>Prediction</ins> · Unmarked words match
+            </p>
+            <div id="compare"></div>
+            <div class="row bottom">
+              <span id="effect" role="status"></span><a href="#results">See all results ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section id="report" hidden>
+        <div class="title">
+          <div>
+            <div class="eyebrow">Paired experiment &nbsp; / &nbsp; 256 clips</div>
+            <h1>Does the language hint help?</h1>
+            <p>Same audio and model. Only the language token changes.</p>
+          </div>
+          <a href="#uz/1897" id="back">Return to audio ↗</a>
+        </div>
+        <div class="row experiment">
+          <div class="tabs small" role="group" aria-label="Maximum output tokens">
+            <button id="primary">128 tokens</button><button id="extended">224 tokens</button>
+          </div>
+          <span id="condition"></span>
+        </div>
+        <div id="summary" aria-live="polite"></div>
+        <div class="story">
+          <div>
+            <h2>Why can error exceed 100%?</h2>
+            <p>
+              Word error counts substitutions, deletions and insertions. Extra words can push the
+              total above the number of words in the reference. A closer spelling still counts as
+              a word error.
+            </p>
+          </div>
+          <div>
+            <h2>What counts as a match?</h2>
+            <p>
+              Scoring ignores case and punctuation while retaining internal apostrophes and Uzbek
+              letter marks. Characters are compared without spaces. Different scripts remain
+              distinct.
+            </p>
+          </div>
+          <div>
+            <h2>Where does this apply?</h2>
+            <p>
+              One reading per prompt in each language. These are constructed pairs of read speech.
+              Results depend on the decoder, script, token limit and sampled prompts. Reader IDs
+              are unavailable.
+            </p>
+          </div>
+        </div>
+        <a href="https://github.com/RahmatullohToirov/ovoz-asr-benchmark/blob/main/PROTOCOL.md"
+          >Sampling and scoring protocol ↗</a
+        >
+      </section>
+    </main>
+    <footer class="width">
+      Audio and references adapted from
+      <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> · Conneau et al. (2022) ·
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Listening copies are
+      compressed. Evaluation uses the original WAV files.
+    </footer>
+  </body>
+</html>

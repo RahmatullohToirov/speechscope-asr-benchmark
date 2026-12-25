@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Please cite Ovoz alongside FLEURS and Whisper when using these results."
+type: software
+title: "Ovoz: Paired language-token evaluation for Uzbek and English speech recognition"
+authors:
+  - family-names: Toirov
+    given-names: Rahmatulloh
+version: 0.1.0
+date-released: '2026-12-25'
+license: MIT
+repository-code: "https://github.com/RahmatullohToirov/ovoz-asr-benchmark"
+url: "https://rahmatullohtoirov.github.io/ovoz-asr-benchmark/"
+keywords:
+  - speech recognition
+  - language identification
+  - Uzbek
+  - English
+  - reproducible research
+references:
+  - type: data
+    title: "FLEURS"
+    authors:
+      - name: "Google Research"
+    year: 2022
+    url: "https://huggingface.co/datasets/google/fleurs"
+    license: CC-BY-4.0
+  - type: software
+    title: "Whisper"
+    authors:
+      - name: "OpenAI"
+    url: "https://github.com/openai/whisper"
