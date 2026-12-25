@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.wav binary
+*.flac binary
+docs/records.js linguist-generated=true
+results/*.tsv linguist-generated=true
+data/*.jsonl linguist-generated=true
