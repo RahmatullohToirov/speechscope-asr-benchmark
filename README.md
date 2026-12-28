@@ -68,6 +68,8 @@ python -S -m speechscope.compare --language uz --stage additional --baseline sup
 
 The comparison command reports **baseline minus candidate**, so this example reverses the sign of the table above. See the [reproduction guide](REPRODUCE.md) for audio downloads, model inference, JiWER checks and how to evaluate your own transcripts.
 
+The optional [token-level WER check](REPRODUCE.md#checking-token-boundaries) passes the normalized word lists directly to a proposed TorchEval change. All 5,520 scores across the same 690 recordings agreed with SpeechScope and RapidFuzz. A separate experiment tests what happens when one token contains a space.
+
 ## How it works
 
 ```mermaid

@@ -56,6 +56,31 @@ python -m speechscope.verify --predictions results/extended/predictions.jsonl
 
 [JiWER](https://pypi.org/project/jiwer/4.0.0/) checks both error rates for each recording, condition and spelling rule. It uses the same normalized strings, so this validates edit counting separately from the normalization rules. The CPU decoder comparison loads the same weights into [OpenAI Whisper](https://github.com/openai/whisper) with transposed convolution kernels and renamed layers. It checks all language token prefixes, features, encoder states, detected language and nine successive greedy choices for each recording in the first prompt pair. The [numerical checks](speechscope/verify.py) allow small floating-point differences. This limited comparison does not establish model parity on every input.
 
+### Checking token boundaries
+
+The optional [comparison](speechscope/verify_tokens.py) uses the [proposed TorchEval implementation](https://github.com/RahmatullohToirov/torcheval/commit/bcc825b3c082493422d934ad78f8adba0d9e728e) for [issue #217](https://github.com/meta-pytorch/torcheval/issues/217). It takes the word lists produced by SpeechScope directly. The main scoring pipeline still uses only the standard library.
+
+From the repository root on macOS or Linux, run the following in a fresh environment with Python 3.11 and Git.
+
+```sh
+python3.11 -m venv .work/wer-env
+. .work/wer-env/bin/activate
+if [ "$(uname -s)" = Darwin ]; then
+    python -m pip install torch==2.8.0
+else
+    python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+fi
+python -m pip install numpy==2.3.5 rapidfuzz==4.0.1
+git init -q .work/wer
+git -C .work/wer fetch --depth=1 https://github.com/RahmatullohToirov/torcheval.git bcc825b3c082493422d934ad78f8adba0d9e728e
+git -C .work/wer checkout --detach FETCH_HEAD
+PYTHONPATH=.work/wer python -m speechscope.verify_tokens
+```
+
+The script checks both prediction files, the manifest and the two TorchEval source files by SHA-256. It compares the edit distance on every recording with RapidFuzz and TorchEval using identical normalized words. Two decoding limits, two language settings and two spelling rules give eight scores for each of 690 recordings. All 5,520 scores matched. For each of the eight settings, one batch, incremental updates and merged states gave the same corpus rate within floating-point tolerance. This checks edit counting and aggregation. The normalization rules are shared.
+
+The synthetic check uses the tokens `a`, `b`, `a b` and `oʻ`. It enumerates zero to three predicted tokens and one to three reference tokens. The three implementations agree on all 7,140 pairs. Joining each list with spaces and splitting it again changes 4,405 scores. For example, `["a b"]` and `["a", "b"]` become the same string. This deliberately ambiguous vocabulary tests boundary preservation. It does not estimate how often the problem occurs in FLEURS.
+
 ## 5. Inspect the player
 
 Open `docs/index.html` directly. The results tab switches between original, additional and combined samples at either limit. Each cell in the Uzbek table opens its corresponding audio cases. The download includes both languages in the selected stage. To regenerate listening copies after extracting the sources, run `python -m speechscope.previews` with FFmpeg and its libmp3lame encoder on PATH. Encoding can vary by FFmpeg version. The checked-in copies used FFmpeg 9.0.2. The speech recognizer uses the original WAVs.
