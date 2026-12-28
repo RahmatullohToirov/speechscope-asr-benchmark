@@ -18,12 +18,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: RahmatullohToirov/torcheval
-          ref: bcc825b3c082493422d934ad78f8adba0d9e728e
-          path: .work/wer
-          persist-credentials: false
+      - name: Fetch the pinned metric without the upstream docs submodule
+        run: |
+          git init -q .work/wer
+          git -C .work/wer fetch --depth=1 https://github.com/RahmatullohToirov/torcheval.git bcc825b3c082493422d934ad78f8adba0d9e728e
+          git -C .work/wer checkout --detach FETCH_HEAD
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11"
